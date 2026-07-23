@@ -1,6 +1,7 @@
 import prisma from '@/lib/prisma';
 import ContactForm from '@/components/ContactForm';
 import ScrollReveal from '@/components/ScrollReveal';
+import Image from 'next/image';
 import {
   Users,
   FileText,
@@ -234,11 +235,23 @@ export default async function Home() {
             <ScrollReveal key={service.id} delay={idx * 150}>
               <div className={`flex flex-col ${idx % 2 === 1 ? 'md:flex-row-reverse' : 'md:flex-row'} gap-8 sm:gap-12 items-center`}>
                 <div className="flex-1 w-full">
-                  <div className="w-full aspect-[16/10] bg-bg-warm-placeholder rounded-2xl flex items-center justify-center border border-border-warm-placeholder shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
-                    <div className="bg-white/80 p-4 rounded-xl shadow-sm flex items-center justify-center">
-                      {getServiceIcon(service.icon)}
+                  {service.image ? (
+                    <div className="w-full aspect-[16/10] rounded-2xl shadow-sm overflow-hidden border border-border-card relative">
+                      <Image
+                        src={service.image}
+                        alt={service.title}
+                        fill
+                        className="object-cover transition-all duration-300 hover:scale-105"
+                        sizes="(max-width: 768px) 100vw, 50vw"
+                      />
                     </div>
-                  </div>
+                  ) : (
+                    <div className="w-full aspect-[16/10] bg-bg-warm-placeholder rounded-2xl flex items-center justify-center border border-border-warm-placeholder shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+                      <div className="bg-white/80 p-4 rounded-xl shadow-sm flex items-center justify-center">
+                        {getServiceIcon(service.icon)}
+                      </div>
+                    </div>
+                  )}
                 </div>
                 <div className="flex-1 w-full">
                   <h3 className="text-xl sm:text-2xl md:text-3xl font-bold mb-6 text-text-primary">{service.title}</h3>

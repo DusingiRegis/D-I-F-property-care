@@ -1,16 +1,31 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { X, Calendar, Clock, MapPin, MessageSquare } from 'lucide-react';
-import { useForm } from 'react-hook-form';
+import { useForm, useController } from 'react-hook-form';
 import { z } from 'zod';
+import PhoneInput from './PhoneInput';
 
 const inspectionSchema = z.object({
   name: z.string().min(2, 'Name is required'),
   email: z.string().email('Invalid email'),
-  phone: z.string().optional(),
+  phone: z
+    .string()
+    .max(20, 'Phone number too long (max 20 characters)')
+    .regex(/^[0-9+\s]*$/, 'Only numbers, +, and spaces allowed')
+    .refine(
+      (value) => value === '' || value.replace(/\D/g, '').length >= 7,
+      'Please enter a valid phone number'
+    )
+    .optional(),
   propertyAddress: z.string().min(5, 'Property address is required'),
-  preferredDate: z.string().optional(),
+  preferredDate: z
+    .string()
+    .optional()
+    .refine(
+      (value) => !value || value >= new Date().toISOString().split('T')[0],
+      'Please choose today or a future date'
+    ),
   preferredTime: z.string().optional(),
   notes: z.string().optional(),
 });
@@ -26,20 +41,70 @@ export default function RequestInspectionDrawer() {
     register,
     handleSubmit,
     formState: { errors },
+    control,
     reset,
+    setValue,
+    setError,
+    clearErrors,
   } = useForm<InspectionFormData>();
 
+  // Phone field controller
+  const { field: phoneField } = useController({
+    name: 'phone',
+    control,
+  });
+
+  const dateInputRef = useRef<HTMLInputElement>(null);
+  const preferredDateField = register('preferredDate');
+
+  // Get today's date as YYYY-MM-DD for min attribute
+  const getTodayString = () => {
+    const today = new Date();
+    return today.toISOString().split('T')[0];
+  };
+
   const onSubmit = async (data: InspectionFormData) => {
+    const validationResult = inspectionSchema.safeParse(data);
+
+    if (!validationResult.success) {
+      validationResult.error.issues.forEach((issue) => {
+        const fieldName = issue.path[0];
+        if (typeof fieldName === 'string') {
+          setError(fieldName as keyof InspectionFormData, { message: issue.message });
+        }
+      });
+      return;
+    }
+
     setIsSubmitting(true);
     try {
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      setSubmitSuccess(true);
-      reset();
+      const res = await fetch('/api/inspection-requests', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(validationResult.data),
+      });
+
+      if (res.ok) {
+        setSubmitSuccess(true);
+        reset();
+      } else {
+        throw new Error('Failed to submit');
+      }
     } catch (error) {
       console.error('Error submitting inspection request:', error);
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  const openDatePicker = () => {
+    if (!dateInputRef.current) return;
+
+    if (typeof dateInputRef.current.showPicker === 'function') {
+      dateInputRef.current.showPicker();
+    } else {
+      dateInputRef.current.focus();
+      dateInputRef.current.click();
     }
   };
 
@@ -48,7 +113,7 @@ export default function RequestInspectionDrawer() {
       {/* Floating Button */}
       <button
         onClick={() => setIsOpen(true)}
-        className="fixed right-0 top-1/2 -translate-y-1/2 z-50 flex items-center gap-3 bg-[#1E293B] text-white px-5 py-4 rounded-l-2xl shadow-2xl hover:bg-[#0F172A] transition-all duration-300 hover:scale-105 active:scale-95"
+        className="fixed right-0 top-1/2 -translate-y-1/2 z-50 flex items-center gap-3 bg-[#C85228] text-white px-5 py-4 rounded-l-2xl shadow-2xl hover:bg-[#B0431F] transition-all duration-300 hover:scale-105 active:scale-95 shadow-glow-terracotta-soft"
       >
         <Calendar className="w-6 h-6" />
         <span className="hidden sm:block font-semibold text-sm">Request Inspection</span>
@@ -129,21 +194,20 @@ export default function RequestInspectionDrawer() {
                 </div>
 
                 <div>
-                  <label htmlFor="drawer-phone" className="block font-semibold mb-2 text-text-primary">
-                    Phone Number
-                  </label>
-                  <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                      <MessageSquare className="w-5 h-5 text-text-muted" />
-                    </div>
-                    <input
-                      id="drawer-phone"
-                      type="tel"
-                      {...register('phone')}
-                      className="w-full pl-12 pr-4 py-3 bg-bg-secondary border border-border-subtle rounded-lg focus:outline-none focus:ring-2 focus:ring-accent-terracotta focus:border-accent-terracotta text-text-primary placeholder-text-muted min-h-[44px]"
-                      placeholder="+250 788 xxx xxx"
-                    />
-                  </div>
+                  <PhoneInput
+                    id="drawer-phone"
+                    label="Phone Number"
+                    leftIcon={<MessageSquare className="w-5 h-5 text-text-muted" />}
+                    value={phoneField.value}
+                    onChange={(sanitized) => {
+                      setValue('phone', sanitized, { shouldValidate: true, shouldDirty: true });
+                      if (!sanitized || sanitized.replace(/\D/g, '').length >= 7) {
+                        clearErrors('phone');
+                      }
+                    }}
+                    onBlur={phoneField.onBlur}
+                    error={errors.phone?.message}
+                  />
                 </div>
 
                 <div>
@@ -171,16 +235,30 @@ export default function RequestInspectionDrawer() {
                       Preferred Date
                     </label>
                     <div className="relative">
-                      <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                        <Calendar className="w-5 h-5 text-text-muted" />
-                      </div>
+                      <button
+                        type="button"
+                        onClick={openDatePicker}
+                        className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-auto text-text-muted hover:text-accent-terracotta transition-colors"
+                      >
+                        <Calendar className="w-5 h-5" />
+                      </button>
                       <input
                         id="drawer-date"
                         type="date"
-                        {...register('preferredDate')}
+                        name={preferredDateField.name}
+                        onBlur={preferredDateField.onBlur}
+                        onChange={preferredDateField.onChange}
+                        ref={(element) => {
+                          preferredDateField.ref(element);
+                          if (dateInputRef) {
+                            (dateInputRef as React.MutableRefObject<HTMLInputElement | null>).current = element;
+                          }
+                        }}
+                        min={getTodayString()}
                         className="w-full pl-12 pr-4 py-3 bg-bg-secondary border border-border-subtle rounded-lg focus:outline-none focus:ring-2 focus:ring-accent-terracotta focus:border-accent-terracotta text-text-primary min-h-[44px]"
                       />
                     </div>
+                    {errors.preferredDate && <p className="text-red-500 text-sm mt-2">{errors.preferredDate.message}</p>}
                   </div>
 
                   <div>

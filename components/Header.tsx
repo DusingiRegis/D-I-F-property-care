@@ -6,8 +6,8 @@ const navItems = [
   { id: 'home', label: 'Home' },
   { id: 'about', label: 'About' },
   { id: 'services', label: 'Services' },
-  { id: 'packages', label: 'Packages' },
   { id: 'how-it-works', label: 'How It Works' },
+  { id: 'packages', label: 'Packages' },
   { id: 'testimonials', label: 'Testimonials' },
   { id: 'contact', label: 'Contact' },
 ];
@@ -61,10 +61,20 @@ export default function Header() {
         ? 'bg-white/90 backdrop-blur-md border-b border-border-subtle shadow-sm' 
         : 'bg-transparent'
     }`}>
-      <div className="max-w-7xl 2xl:max-w-[1600px] mx-auto px-4 sm:px-6 w-full max-w-full overflow-hidden">
+      <div className="max-w-7xl 2xl:max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 2xl:px-12">
         <div className="flex justify-between items-center h-20">
           <div className="flex items-center">
-            <a href="#home" className="flex flex-row items-center gap-3 min-h-[44px] min-w-[44px] whitespace-nowrap">
+            <a 
+              href="#home" 
+              onClick={(e) => {
+                e.preventDefault();
+                const target = document.getElementById('home');
+                if (target) {
+                  target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+              }}
+              className="flex flex-row items-center gap-3 min-h-[44px] min-w-[44px] whitespace-nowrap"
+            >
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-terracotta text-white text-lg font-bold shadow-glow-terracotta-soft">
                 DiF
               </span>
@@ -74,12 +84,19 @@ export default function Header() {
             </a>
           </div>
 
-          <nav className="hidden lg:flex items-center space-x-6 lg:space-x-8">
+          <nav className="hidden lg:flex items-center gap-6 lg:gap-8 justify-center flex-1">
             {navItems.map((item) => (
               <a
                 key={item.id}
                 href={`#${item.id}`}
-                onClick={() => handleLinkClick(item.id)}
+                onClick={(e) => {
+                  e.preventDefault();
+                  const target = document.getElementById(item.id);
+                  if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }
+                  handleLinkClick(item.id);
+                }}
                 className={`font-medium transition-all relative group min-h-[44px] flex items-center ${
                   activeId === item.id
                     ? 'text-accent-terracotta'
@@ -94,13 +111,24 @@ export default function Header() {
                 />
               </a>
             ))}
+          </nav>
+
+          <div className="hidden lg:flex items-center">
             <a
               href="#contact"
+              onClick={(e) => {
+                e.preventDefault();
+                const target = document.getElementById('contact');
+                if (target) {
+                  target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+                handleLinkClick('contact');
+              }}
               className="inline-flex items-center justify-center rounded-full bg-accent-terracotta text-white px-6 py-3 text-sm font-semibold transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:bg-accent-terracotta-hover active:scale-[0.98] shadow-glow-terracotta-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-terracotta focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary min-h-[44px]"
             >
               Get Started
             </a>
-          </nav>
+          </div>
 
           <button
             className="lg:hidden text-text-primary min-h-[44px] min-w-[44px] flex items-center justify-center"
@@ -125,7 +153,14 @@ export default function Header() {
               <a
                 key={item.id}
                 href={`#${item.id}`}
-                onClick={() => handleLinkClick(item.id)}
+                onClick={(e) => {
+                  e.preventDefault();
+                  const target = document.getElementById(item.id);
+                  if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }
+                  handleLinkClick(item.id);
+                }}
                 className={`block text-base sm:text-lg font-medium py-3 min-h-[44px] flex items-center ${
                   activeId === item.id ? 'text-accent-terracotta' : 'text-text-muted hover:text-accent-terracotta'
                 }`}
@@ -135,7 +170,14 @@ export default function Header() {
             ))}
             <a
               href="#contact"
-              onClick={() => handleLinkClick('contact')}
+              onClick={(e) => {
+                e.preventDefault();
+                const target = document.getElementById('contact');
+                if (target) {
+                  target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+                handleLinkClick('contact');
+              }}
               className="block bg-accent-terracotta text-white px-6 py-4 rounded-full text-center font-semibold text-base sm:text-lg shadow-glow-terracotta-soft min-h-[44px] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:bg-accent-terracotta-hover"
             >
               Get Started

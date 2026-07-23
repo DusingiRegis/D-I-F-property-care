@@ -3,16 +3,21 @@
 import { useState } from 'react';
 import { signIn } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { Eye, EyeOff, Loader2 } from 'lucide-react';
 
 export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    setIsLoading(true);
 
     const result = await signIn('credentials', {
       email,
@@ -20,6 +25,7 @@ export default function Login() {
       redirect: false,
     });
 
+    setIsLoading(false);
     if (result?.error) {
       setError('Invalid email or password');
     } else {
@@ -28,36 +34,78 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100">
-      <div className="bg-white p-8 rounded-xl shadow-lg max-w-md w-full">
-        <h1 className="text-2xl font-bold text-center mb-6">Admin Login</h1>
-        {error && <p className="text-red-500 text-center mb-4">{error}</p>}
-        <form onSubmit={handleSubmit} className="space-y-4">
+    <div className="min-h-screen flex items-center justify-center bg-[#202939] p-4">
+      <div className="bg-white p-8 rounded-2xl shadow-xl max-w-md w-full">
+        {/* Header */}
+        <div className="flex items-center justify-between mb-6">
+          <h1 className="text-2xl font-bold text-[#1E293B]">Admin Login</h1>
+          <Link href="/" className="text-sm text-gray-400 hover:text-[#C85228] transition-colors">
+            ← Back
+          </Link>
+        </div>
+        
+        {/* Divider */}
+        <div className="h-px bg-gray-200 mb-8" />
+        
+        {error && (
+          <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-6 text-center">
+            {error}
+          </div>
+        )}
+        
+        <form onSubmit={handleSubmit} className="space-y-6">
           <div>
-            <label className="block font-medium mb-2">Email</label>
+            <label className="block font-medium mb-2 text-gray-700">Email</label>
             <input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg"
+              className="w-full px-4 py-3 bg-gray-50 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#C85228]/50 transition-all"
+              placeholder="you@example.com"
               required
             />
           </div>
+          
           <div>
-            <label className="block font-medium mb-2">Password</label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg"
-              required
-            />
+            <label className="block font-medium mb-2 text-gray-700">Password</label>
+            <div className="relative">
+              <input
+                type={showPassword ? "text" : "password"}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full px-4 py-3 pr-12 bg-gray-50 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#C85228]/50 transition-all"
+                placeholder="••••••••"
+                required
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+              >
+                {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+              </button>
+            </div>
           </div>
+          
+          <div className="text-center">
+            <Link href="#" className="text-sm font-medium text-[#C85228] hover:text-[#B0431F] transition-colors">
+              Forgot your password?
+            </Link>
+          </div>
+          
           <button
             type="submit"
-            className="w-full bg-primary text-white py-3 rounded-lg font-bold hover:bg-primary/90 transition"
+            disabled={isLoading}
+            className="w-full bg-[#C85228] text-white py-4 rounded-xl font-bold text-lg hover:bg-[#B0431F] transition-all shadow-[0_4px_14px_rgba(200,82,40,0.25)] hover:shadow-[0_6px_20px_rgba(200,82,40,0.35)] flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
           >
-            Sign In
+            {isLoading ? (
+              <>
+                <Loader2 className="animate-spin h-5 w-5" />
+                Logging In...
+              </>
+            ) : (
+              'Log In'
+            )}
           </button>
         </form>
       </div>

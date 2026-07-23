@@ -12,7 +12,13 @@ export const authOptions: NextAuthOptions = {
         password: { label: 'Password', type: 'password' },
       },
       async authorize(credentials) {
+        console.log('[NextAuth] Authorize function called with credentials:', {
+          email: credentials?.email,
+          passwordProvided: !!credentials?.password,
+        });
+
         if (!credentials?.email || !credentials?.password) {
+          console.log('[NextAuth] Missing email or password');
           return null;
         }
 
@@ -21,8 +27,11 @@ export const authOptions: NextAuthOptions = {
         });
 
         if (!admin) {
+          console.log('[NextAuth] No admin found with email:', credentials.email);
           return null;
         }
+
+        console.log('[NextAuth] Admin found:', { id: admin.id, email: admin.email });
 
         const isPasswordValid = await bcrypt.compare(
           credentials.password,
@@ -30,8 +39,11 @@ export const authOptions: NextAuthOptions = {
         );
 
         if (!isPasswordValid) {
+          console.log('[NextAuth] Invalid password for admin:', credentials.email);
           return null;
         }
+
+        console.log('[NextAuth] Password valid, returning admin');
 
         return {
           id: admin.id,

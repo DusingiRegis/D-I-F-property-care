@@ -1,14 +1,24 @@
 'use client';
 
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useController, useForm } from 'react-hook-form';
 import { z } from 'zod';
+import PhoneInput from './PhoneInput';
 
 const contactSchema = z.object({
   name: z.string().min(2, 'Name is required'),
   email: z.string().email('Invalid email'),
-  phone: z.string().optional(),
+  phone: z
+    .string()
+    .max(20, 'Phone number too long (max 20 characters)')
+    .regex(/^[0-9+\s]*$/, 'Only numbers, +, and spaces allowed')
+    .refine(
+      (value) => value === '' || value.replace(/\D/g, '').length >= 7,
+      'Please enter a valid phone number'
+    )
+    .optional(),
   propertyLocation: z.string().optional(),
+  packageInterest: z.string().optional(),
   message: z.string().min(10, 'Message is too short'),
 });
 
@@ -21,16 +31,37 @@ export default function ContactForm() {
     register,
     handleSubmit,
     formState: { errors },
+    control,
     reset,
+    setValue,
+    setError,
+    clearErrors,
   } = useForm<ContactFormData>();
 
+  const { field: phoneField } = useController({
+    name: 'phone',
+    control,
+  });
+
   const onSubmit = async (data: ContactFormData) => {
+    const validationResult = contactSchema.safeParse(data);
+
+    if (!validationResult.success) {
+      validationResult.error.issues.forEach((issue) => {
+        const fieldName = issue.path[0];
+        if (typeof fieldName === 'string') {
+          setError(fieldName as keyof ContactFormData, { message: issue.message });
+        }
+      });
+      return;
+    }
+
     setIsSubmitting(true);
     try {
       const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
+        body: JSON.stringify(validationResult.data),
       });
       if (res.ok) {
         setSubmitSuccess(true);
@@ -99,15 +130,18 @@ export default function ContactForm() {
       </div>
 
       <div className="mb-6">
-        <label htmlFor="phone" className="block font-semibold mb-2 text-text-primary">
-          Phone
-        </label>
-        <input
+        <PhoneInput
           id="phone"
-          type="tel"
-          {...register('phone')}
-          className="w-full px-4 py-3 bg-bg-secondary border border-border-subtle rounded-lg focus:outline-none focus:ring-2 focus:ring-accent-terracotta focus:border-accent-terracotta text-text-primary placeholder-text-muted"
-          placeholder="+250 788 xxx xxx"
+          label="Phone"
+          value={phoneField.value}
+          onChange={(sanitized) => {
+            setValue('phone', sanitized, { shouldValidate: true, shouldDirty: true });
+            if (!sanitized || sanitized.replace(/\D/g, '').length >= 7) {
+              clearErrors('phone');
+            }
+          }}
+          onBlur={phoneField.onBlur}
+          error={errors.phone?.message}
         />
       </div>
 
@@ -122,6 +156,24 @@ export default function ContactForm() {
           className="w-full px-4 py-3 bg-bg-secondary border border-border-subtle rounded-lg focus:outline-none focus:ring-2 focus:ring-accent-terracotta focus:border-accent-terracotta text-text-primary placeholder-text-muted"
           placeholder="Where is your property located?"
         />
+      </div>
+
+      <div className="mb-6">
+        <label htmlFor="packageInterest" className="block font-semibold mb-2 text-text-primary">
+          Package Interest
+        </label>
+        <select
+          id="packageInterest"
+          {...register('packageInterest')}
+          className="w-full px-4 py-3 bg-bg-secondary border border-border-subtle rounded-lg focus:outline-none focus:ring-2 focus:ring-accent-terracotta focus:border-accent-terracotta text-text-primary"
+          defaultValue=""
+        >
+          <option value="">Select a package</option>
+          <option value="Basic">Basic</option>
+          <option value="Standard">Standard</option>
+          <option value="Premium">Premium</option>
+          <option value="Not Sure Yet">Not Sure Yet</option>
+        </select>
       </div>
 
       <div className="mb-8">
