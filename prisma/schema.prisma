@@ -17,24 +17,78 @@ model Admin {
 }
 
 model Package {
+  id                       String                  @id @default(cuid())
+  name                     String                  @unique
+  price                    Int
+  description              String
+  features                 String[]
+  isActive                 Boolean                 @default(true)
+  order                    Int                     @default(0)
+  clients                  Client[]
+  currentUpgradeRequests   PackageUpgradeRequest[]  @relation("CurrentPackage")
+  requestedUpgradeRequests PackageUpgradeRequest[]  @relation("RequestedPackage")
+}
+
+model Client {
+  id               String                  @id @default(cuid())
+  name             String
+  email            String                  @unique
+  password         String
+  phone            String?                 @unique
+  packageId        String?
+  package          Package?                @relation(fields: [packageId], references: [id])
+  packageStartDate DateTime?
+  packageEndDate   DateTime?
+  status           String                  @default("onboarding")
+  createdAt        DateTime                @default(now())
+  properties       Property[]
+  upgradeRequests  PackageUpgradeRequest[]
+}
+
+model Property {
+  id           String           @id @default(cuid())
+  clientId     String
+  client       Client           @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  address      String
+  propertyType String? // e.g. "Apartment", "House", "Commercial"
+  status       String           @default("active") // active, under_review, inactive
+  addedAt      DateTime         @default(now())
+  updates      PropertyUpdate[]
+}
+
+model PropertyUpdate {
   id          String   @id @default(cuid())
-  name        String   @unique
-  price       Int
-  description String
-  features    String[]
-  isActive    Boolean  @default(true)
-  order       Int      @default(0)
+  propertyId  String
+  property    Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  title       String
+  description String?
+  images      String[]
+  reportDate  DateTime @default(now())
+  createdAt   DateTime @default(now())
+}
+
+model PackageUpgradeRequest {
+  id                 String   @id @default(cuid())
+  clientId           String
+  client             Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  currentPackageId   String?
+  currentPackage     Package? @relation("CurrentPackage", fields: [currentPackageId], references: [id])
+  requestedPackageId String
+  requestedPackage   Package  @relation("RequestedPackage", fields: [requestedPackageId], references: [id])
+  status             String   @default("pending") // pending, approved, declined
+  note               String?
+  createdAt          DateTime @default(now())
 }
 
 model Service {
-  id          String   @id @default(cuid())
-  title       String
-  slug        String   @unique
-  summary     String
-  details     String[]
-  icon        String?
-  image       String?
-  order       Int      @default(0)
+  id      String   @id @default(cuid())
+  title   String
+  slug    String   @unique
+  summary String
+  details String[]
+  icon    String?
+  image   String?
+  order   Int      @default(0)
 }
 
 model Testimonial {
@@ -47,8 +101,6 @@ model Testimonial {
   isFeatured   Boolean  @default(false)
   createdAt    DateTime @default(now())
 }
-
-
 
 model ContactSubmission {
   id               String   @id @default(cuid())

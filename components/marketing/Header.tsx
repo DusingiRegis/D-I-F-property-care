@@ -115,15 +115,7 @@ export default function Header() {
 
           <div className="hidden lg:flex items-center">
             <a
-              href="#contact"
-              onClick={(e) => {
-                e.preventDefault();
-                const target = document.getElementById('contact');
-                if (target) {
-                  target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                }
-                handleLinkClick('contact');
-              }}
+              href="/get-started/register"
               className="inline-flex items-center justify-center rounded-full bg-accent-terracotta text-white px-6 py-3 text-sm font-semibold transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:bg-accent-terracotta-hover active:scale-[0.98] shadow-glow-terracotta-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-terracotta focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary min-h-[44px]"
             >
               Get Started
@@ -169,15 +161,8 @@ export default function Header() {
               </a>
             ))}
             <a
-              href="#contact"
-              onClick={(e) => {
-                e.preventDefault();
-                const target = document.getElementById('contact');
-                if (target) {
-                  target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                }
-                handleLinkClick('contact');
-              }}
+              href="/get-started/register"
+              onClick={() => setIsMenuOpen(false)}
               className="block bg-accent-terracotta text-white px-6 py-4 rounded-full text-center font-semibold text-base sm:text-lg shadow-glow-terracotta-soft min-h-[44px] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:bg-accent-terracotta-hover"
             >
               Get Started

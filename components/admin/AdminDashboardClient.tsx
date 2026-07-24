@@ -74,6 +74,7 @@ interface DashboardProps {
   activeTestimonials: number;
   activePackages: number;
   inspectionCount: number;
+  activeClients: number;
   latestSubmissions: Submission[];
 }
 
@@ -82,6 +83,7 @@ export default function AdminDashboardClient({
   activeTestimonials,
   activePackages,
   inspectionCount,
+  activeClients,
   latestSubmissions
 }: DashboardProps) {
   const [searchTerm, setSearchTerm] = useState('');
@@ -113,6 +115,12 @@ export default function AdminDashboardClient({
       count: inspectionCount,
       pillText: inspectionCount > 0 ? 'Requires Review' : 'All Clear',
       pillColor: inspectionCount > 0 ? 'bg-orange-100 text-orange-700' : 'bg-emerald-100 text-emerald-700'
+    },
+    {
+      label: 'Active Clients',
+      count: activeClients,
+      pillText: 'Current Members',
+      pillColor: 'bg-emerald-100 text-emerald-700'
     },
   ];
 

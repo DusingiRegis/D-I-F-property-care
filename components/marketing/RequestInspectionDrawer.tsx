@@ -4,7 +4,7 @@ import { useState, useRef } from 'react';
 import { X, Calendar, Clock, MapPin, MessageSquare } from 'lucide-react';
 import { useForm, useController } from 'react-hook-form';
 import { z } from 'zod';
-import PhoneInput from './PhoneInput';
+import PhoneInput from '../ui/PhoneInput';
 
 const inspectionSchema = z.object({
   name: z.string().min(2, 'Name is required'),
@@ -199,7 +199,7 @@ export default function RequestInspectionDrawer() {
                     label="Phone Number"
                     leftIcon={<MessageSquare className="w-5 h-5 text-text-muted" />}
                     value={phoneField.value}
-                    onChange={(sanitized) => {
+                    onChange={(sanitized: string) => {
                       setValue('phone', sanitized, { shouldValidate: true, shouldDirty: true });
                       if (!sanitized || sanitized.replace(/\D/g, '').length >= 7) {
                         clearErrors('phone');

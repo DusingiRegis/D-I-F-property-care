@@ -10,7 +10,9 @@ import {
   MessageSquareQuote,
   Mail,
   LogOut,
-  ClipboardList
+  ClipboardList,
+  ArrowUpCircle,
+  Users
 } from 'lucide-react';
 
 export default function AdminSidebar() {
@@ -31,6 +33,8 @@ export default function AdminSidebar() {
     { href: '/admin/testimonials', label: 'Testimonials', icon: MessageSquareQuote },
     { href: '/admin/inspection-requests', label: 'Inspection Requests', icon: ClipboardList },
     { href: '/admin/contacts', label: 'Contact Submissions', icon: Mail },
+    { href: '/admin/upgrade-requests', label: 'Upgrade Requests', icon: ArrowUpCircle },
+    { href: '/admin/clients', label: 'Clients', icon: Users },
   ];
 
   return (

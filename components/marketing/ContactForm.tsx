@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useController, useForm } from 'react-hook-form';
 import { z } from 'zod';
-import PhoneInput from './PhoneInput';
+import PhoneInput from '../ui/PhoneInput';
 
 const contactSchema = z.object({
   name: z.string().min(2, 'Name is required'),
@@ -134,7 +134,7 @@ export default function ContactForm() {
           id="phone"
           label="Phone"
           value={phoneField.value}
-          onChange={(sanitized) => {
+          onChange={(sanitized: string) => {
             setValue('phone', sanitized, { shouldValidate: true, shouldDirty: true });
             if (!sanitized || sanitized.replace(/\D/g, '').length >= 7) {
               clearErrors('phone');

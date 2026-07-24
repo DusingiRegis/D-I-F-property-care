@@ -1,7 +1,7 @@
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
-import WhatsAppButton from "@/components/WhatsAppButton";
-import RequestInspectionDrawer from "@/components/RequestInspectionDrawer";
+import Header from "@/components/marketing/Header";
+import Footer from "@/components/marketing/Footer";
+import WhatsAppButton from "@/components/marketing/WhatsAppButton";
+import RequestInspectionDrawer from "@/components/marketing/RequestInspectionDrawer";
 
 export default function MarketingLayout({
   children,

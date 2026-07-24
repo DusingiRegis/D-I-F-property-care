@@ -1,6 +1,6 @@
 import prisma from '@/lib/prisma';
-import ContactForm from '@/components/ContactForm';
-import ScrollReveal from '@/components/ScrollReveal';
+import ContactForm from '@/components/marketing/ContactForm';
+import ScrollReveal from '@/components/marketing/ScrollReveal';
 import Image from 'next/image';
 import {
   Users,
@@ -95,12 +95,12 @@ export default async function Home() {
                 </p>
 
                 <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap">
-                  <a
-                    href="#contact"
-                    className="w-full sm:w-auto inline-flex items-center justify-center rounded-full bg-accent-terracotta text-white px-8 py-4 text-base sm:text-lg font-bold transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:bg-accent-terracotta-hover active:scale-[0.98] shadow-glow-terracotta-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-terracotta focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary min-h-[44px]"
-                  >
-                    Get Started
-                  </a>
+          <a
+            href="/get-started/register"
+            className="w-full sm:w-auto inline-flex items-center justify-center rounded-full bg-accent-terracotta text-white px-8 py-4 text-base sm:text-lg font-bold transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:bg-accent-terracotta-hover active:scale-[0.98] shadow-glow-terracotta-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-terracotta focus-visible:ring-offset-2 focus-visible:ring-offset-bg-primary min-h-[44px]"
+          >
+            Get Started
+          </a>
                   <a
                     href="https://wa.me/250788123456?text=Hello%20DiF%20Property%20Care%2C%20I%20would%20like%20to%20inquire%20about%20your%20services"
                     target="_blank"
@@ -337,11 +337,11 @@ export default async function Home() {
                   </ul>
                 </div>
                 <a
-                  href="#contact"
-                  className={`block text-center py-4 rounded-full font-bold transition-all duration-200 min-h-[44px] ${idx === 1 ? 'bg-accent-terracotta text-white hover:bg-accent-terracotta-hover shadow-glow-terracotta-soft hover:scale-[1.02]' : 'border-2 border-accent-terracotta text-accent-terracotta hover:bg-accent-terracotta-hover hover:text-white hover:border-accent-terracotta-hover hover:shadow-md'}`}
-                >
-                  Choose Package
-                </a>
+                href={`/get-started/register?package=${encodeURIComponent(pkg.name)}`}
+                className={`block text-center py-4 rounded-full font-bold transition-all duration-200 min-h-[44px] ${idx === 1 ? 'bg-accent-terracotta text-white hover:bg-accent-terracotta-hover shadow-glow-terracotta-soft hover:scale-[1.02]' : 'border-2 border-accent-terracotta text-accent-terracotta hover:bg-accent-terracotta-hover hover:text-white hover:border-accent-terracotta-hover hover:shadow-md'}`}
+              >
+                Choose Package
+              </a>
               </div>
             </ScrollReveal>
           ))}
