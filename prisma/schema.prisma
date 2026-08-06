@@ -1,0 +1,146 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Admin {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String
+  createdAt DateTime @default(now())
+  otpTokens OtpToken[]
+}
+
+model OtpToken {
+  id             String   @id @default(cuid())
+  token          String   // Hashed 6-digit OTP (never store plaintext)
+  userId         String
+  userType       String   // "admin" | "client"
+  admin          Admin?   @relation(fields: [userId], references: [id])
+  expiresAt      DateTime // OTP expiry (5-10 min after creation)
+  used           Boolean  @default(false) // Single-use enforcement
+  attempts       Int      @default(0)     // Failed verify attempts (rate limit)
+  lockedUntil    DateTime? // Temporary lockout after max attempts
+  createdAt      DateTime @default(now())
+  lastResentAt   DateTime? // Track last resend time for cooldown
+
+  @@index([userId, userType])
+  @@index([token])
+}
+
+model Package {
+  id                       String                  @id @default(cuid())
+  name                     String                  @unique
+  price                    Int
+  description              String
+  features                 String[]
+  isActive                 Boolean                 @default(true)
+  order                    Int                     @default(0)
+  clients                  Client[]
+  currentUpgradeRequests   PackageUpgradeRequest[]  @relation("CurrentPackage")
+  requestedUpgradeRequests PackageUpgradeRequest[]  @relation("RequestedPackage")
+}
+
+model Client {
+  id               String                  @id @default(cuid())
+  name             String
+  email            String                  @unique
+  password         String
+  phone            String?                 @unique
+  packageId        String?
+  package          Package?                @relation(fields: [packageId], references: [id])
+  packageStartDate DateTime?
+  packageEndDate   DateTime?
+  status           String                  @default("onboarding")
+  createdAt        DateTime                @default(now())
+  properties       Property[]
+  upgradeRequests  PackageUpgradeRequest[]
+}
+
+model Property {
+  id           String           @id @default(cuid())
+  clientId     String
+  client       Client           @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  address      String
+  propertyType String? // e.g. "Apartment", "House", "Commercial"
+  status       String           @default("active") // active, under_review, inactive
+  addedAt      DateTime         @default(now())
+  updates      PropertyUpdate[]
+}
+
+model PropertyUpdate {
+  id          String   @id @default(cuid())
+  propertyId  String
+  property    Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  title       String
+  description String?
+  images      String[]
+  reportDate  DateTime @default(now())
+  createdAt   DateTime @default(now())
+}
+
+model PackageUpgradeRequest {
+  id                 String   @id @default(cuid())
+  clientId           String
+  client             Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  currentPackageId   String?
+  currentPackage     Package? @relation("CurrentPackage", fields: [currentPackageId], references: [id])
+  requestedPackageId String
+  requestedPackage   Package  @relation("RequestedPackage", fields: [requestedPackageId], references: [id])
+  status             String   @default("pending") // pending, approved, declined
+  note               String?
+  createdAt          DateTime @default(now())
+}
+
+model Service {
+  id      String   @id @default(cuid())
+  title   String
+  slug    String   @unique
+  summary String
+  details String[]
+  icon    String?
+  image   String?
+  order   Int      @default(0)
+}
+
+model Testimonial {
+  id           String   @id @default(cuid())
+  clientName   String
+  country      String?
+  propertyType String?
+  review       String
+  rating       Int      @default(5)
+  isFeatured   Boolean  @default(false)
+  createdAt    DateTime @default(now())
+}
+
+model ContactSubmission {
+  id               String   @id @default(cuid())
+  name             String
+  email            String
+  phone            String?
+  propertyLocation String?
+  packageInterest  String?
+  message          String
+  status           String   @default("new")
+  createdAt        DateTime @default(now())
+}
+
+model InspectionRequest {
+  id               String   @id @default(cuid())
+  fullName         String
+  email            String
+  phone            String?
+  propertyLocation String
+  preferredDate    String?
+  preferredTime    String?
+  notes            String?
+  status           String   @default("new") // new, scheduled, completed, cancelled
+  createdAt        DateTime @default(now())
+}
